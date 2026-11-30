@@ -39,7 +39,7 @@ final class MobileVPNModel: ObservableObject {
     init() {
         do { profiles = try MobileProfileStore.load() }
         catch { message = error.localizedDescription }
-        if let first = profiles.first { select(first.id) }
+        select(LastConnectedProfile.initialSelection(in: profiles))
         Task { await loadManager() }
     }
 
@@ -148,6 +148,7 @@ final class MobileVPNModel: ObservableObject {
         }
         message = nil
         busy = true
+        LastConnectedProfile.id = profile.id
         Task {
             defer { busy = false }
             do {

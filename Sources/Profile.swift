@@ -77,3 +77,19 @@ enum VPNProtocol: String, CaseIterable, Identifiable {
         }
     }
 }
+
+/// Remembers the profile most recently connected so launch can preselect it.
+enum LastConnectedProfile {
+    private static let key = "lastConnectedProfileID"
+
+    static var id: UUID? {
+        get { UserDefaults.standard.string(forKey: key).flatMap(UUID.init(uuidString:)) }
+        set { UserDefaults.standard.set(newValue?.uuidString, forKey: key) }
+    }
+
+    /// The remembered profile if it still exists, otherwise the first one.
+    static func initialSelection(in profiles: [VPNProfile]) -> UUID? {
+        if let id, profiles.contains(where: { $0.id == id }) { return id }
+        return profiles.first?.id
+    }
+}

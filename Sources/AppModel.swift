@@ -37,8 +37,10 @@ final class AppModel: ObservableObject {
     init() {
         do {
             profiles = try ProfileStore.load()
-            if let first = profiles.first { select(first.id) }
+            select(LastConnectedProfile.initialSelection(in: profiles))
             refresh()
+            // A tunnel still running from before launch wins over the remembered choice.
+            if let connectedID, connectedID != selectedID { select(connectedID) }
             if let helperError = PrivilegedCommand.shared.prepare() { errorMessage = helperError }
             Task.detached { PrivilegedCommand.shared.restartOutdatedHelper() }
         } catch {
@@ -143,6 +145,7 @@ final class AppModel: ObservableObject {
             try save()
             guard let profile = selectedProfile else { return }
             guard connectedID == nil else { throw VPNError.alreadyConnected }
+            LastConnectedProfile.id = profile.id
             if networkAvailable == false {
                 if profile.autoReconnect {
                     supervisedID = profile.id
